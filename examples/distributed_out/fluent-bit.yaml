@@ -1,0 +1,73 @@
+# Gerado por cribl2fb (Cribl Stream -> Fluent Bit) em 2026-12-17 10:48
+# Itens pendentes: 0 TODO, 0 avisos. Veja MIGRATION_REPORT.md
+# Requer Fluent Bit >= 4.0 (processors com 'condition').
+
+service:
+  flush: 1
+  log_level: info
+  http_server: 'on'
+  http_listen: 0.0.0.0
+  http_port: 2020
+
+pipeline:
+  inputs:
+    # Cribl source: raw_udp:in_udp
+    - name: udp
+      listen: 0.0.0.0
+      port: 9600
+      format: none
+      source_address_key: __srcIpPort
+      tag: cribl.in_udp
+      processors:
+        logs:
+          # input in_udp: seleção de rota
+          - name: lua
+            script: scripts/in_udp.lua
+            call: cb_1
+          # pk_pipe #1 regex_extract
+          - name: content_modifier
+            action: extract
+            key: log
+            pattern: code=(?<code>\d+)
+            condition:
+              op: and
+              rules:
+              - field: $__cribl_route
+                op: eq
+                value: r_err
+          # pk_pipe #2 eval
+          # main #1 eval
+          # remove campos internos (__*)
+          - name: lua
+            script: scripts/in_udp.lua
+            call: cb_2
+
+  filters:
+    # roteamento dinâmico: cada evento recebe a tag da rota escolhida
+    - name: rewrite_tag
+      match: cribl.in_udp
+      rule: $__cribl_route ^(.+)$ cribl.in_udp.route.$1 false
+      emitter_name: route_in_udp
+    - name: modify
+      match: cribl.*
+      remove: __cribl_route
+
+  outputs:
+    # Cribl destination: errors
+    - name: http
+      alias: cribl_errors
+      host: alerts.internal
+      port: 8080
+      uri: /hook
+      tls: 'off'
+      format: json_lines
+      match: cribl.in_udp.route.r_err
+    # Cribl destination: archive
+    - name: s3
+      alias: cribl_archive
+      bucket: my-archive
+      region: sa-east-1
+      total_file_size: 50M
+      s3_key_format: /logs/%Y/%m/%d/%H/$UUID.gz
+      compression: gzip
+      match: cribl.in_udp.route.r_all

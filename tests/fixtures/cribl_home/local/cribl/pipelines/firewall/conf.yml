@@ -1,0 +1,99 @@
+output: default
+streamtags: []
+groups:
+  grp_enrich:
+    name: Enrichment
+    disabled: false
+  grp_old:
+    name: Old stuff
+    disabled: true
+asyncFuncTimeout: 1000
+functions:
+  - id: comment
+    filter: "true"
+    conf:
+      comment: Firewall logs (key=value)
+  - id: regex_filter
+    filter: "true"
+    conf:
+      regex: /healthcheck|keepalive/i
+      field: _raw
+    description: drop noise
+  - id: regex_extract
+    filter: "true"
+    conf:
+      source: _raw
+      iterations: 100
+      overwrite: false
+      regex: /src=(?<src_ip>\d+\.\d+\.\d+\.\d+)\s+dst=(?<dst_ip>\d+\.\d+\.\d+\.\d+)\s+dpt=(?<dst_port>\d+)\s+action=(?<action>\w+)/
+  - id: eval
+    filter: "action == 'deny' || action == 'drop'"
+    conf:
+      add:
+        - name: blocked
+          value: "true"
+        - name: severity
+          value: "parseInt(dst_port) < 1024 ? 'high' : 'low'"
+        - name: summary
+          value: "`${src_ip} -> ${dst_ip}:${dst_port}`"
+  - id: eval
+    filter: "true"
+    conf:
+      add:
+        - name: internal
+          value: "C.Net.cidrMatch('10.0.0.0/8', src_ip)"
+        - name: vendor
+          value: "'acme-fw'"
+      remove:
+        - tmp_*
+  - id: lookup
+    filter: "true"
+    groupId: grp_enrich
+    conf:
+      file: ports.csv
+      inFields:
+        - eventField: dst_port
+          lookupField: port
+      outFields:
+        - lookupField: service
+          eventField: service
+          defaultValue: unknown
+  - id: mask
+    filter: "true"
+    conf:
+      rules:
+        - matchRegex: /(\d{4})\d{8}(\d{4})/g
+          replaceExpr: "`${g1}********${g2}`"
+        - matchRegex: /password=\S+/g
+          replaceExpr: "'password=REDACTED'"
+      fields:
+        - _raw
+      depth: 5
+  - id: rename
+    filter: "true"
+    conf:
+      rename:
+        - currentName: src_ip
+          newName: source_ip
+        - currentName: dst_ip
+          newName: dest_ip
+  - id: drop
+    filter: "source_ip == '10.0.0.99'"
+    conf: {}
+    description: drop scanner
+  - id: eval
+    filter: "true"
+    groupId: grp_old
+    conf:
+      add:
+        - name: old
+          value: "'should not appear'"
+  - id: serialize
+    filter: "true"
+    conf:
+      type: kvp
+      fields:
+        - source_ip
+        - dest_ip
+        - action
+      dstField: kv

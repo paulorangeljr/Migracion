@@ -1,0 +1,14 @@
+id: default
+routes:
+  - id: r_err
+    name: errors
+    final: true
+    pipeline: pack:my_pack
+    output: errors
+    filter: "_raw.includes('ERROR')"
+  - id: r_all
+    name: everything
+    final: true
+    pipeline: main
+    output: archive
+    filter: "true"

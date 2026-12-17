@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cribl2fb"
+version = "0.1.0"
+description = "Migra pipelines, rotas e sources do Cribl Stream para Fluent Bit (YAML, processors, Lua)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+cribl2fb = "cribl2fb.cli:main"
+
+[tool.setuptools]
+packages = ["cribl2fb"]
+
+[tool.setuptools.package-data]
+cribl2fb = ["runtime.lua"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

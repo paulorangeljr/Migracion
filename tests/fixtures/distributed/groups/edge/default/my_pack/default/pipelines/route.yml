@@ -1,0 +1,8 @@
+id: default
+routes:
+  - id: pk_r1
+    name: pack route
+    final: true
+    pipeline: pk_pipe
+    output: default
+    filter: "true"

@@ -1,0 +1,4 @@
+port,service
+22,ssh
+443,https
+3389,rdp

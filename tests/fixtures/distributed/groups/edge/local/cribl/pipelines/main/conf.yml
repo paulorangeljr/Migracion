@@ -1,0 +1,6 @@
+functions:
+  - id: eval
+    conf:
+      add:
+        - name: stage
+          value: "'main'"

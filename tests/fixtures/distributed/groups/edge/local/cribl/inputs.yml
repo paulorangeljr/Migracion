@@ -1,0 +1,4 @@
+inputs:
+  in_udp:
+    type: raw_udp
+    port: 9600

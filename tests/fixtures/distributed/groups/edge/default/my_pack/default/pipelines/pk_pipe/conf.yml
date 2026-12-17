@@ -1,0 +1,12 @@
+functions:
+  - id: regex_extract
+    conf:
+      source: _raw
+      regex: /code=(?<code>\d+)/
+  - id: eval
+    conf:
+      add:
+        - name: stage
+          value: "'pack'"
+        - name: code_num
+          value: "Number(code)"

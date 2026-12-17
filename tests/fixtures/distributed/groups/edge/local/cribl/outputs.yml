@@ -1,0 +1,10 @@
+outputs:
+  errors:
+    type: webhook
+    url: http://alerts.internal:8080/hook
+    format: ndjson
+  archive:
+    type: s3
+    bucket: my-archive
+    region: sa-east-1
+    destPath: "'logs'"

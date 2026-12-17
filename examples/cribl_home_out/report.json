@@ -1,0 +1,50 @@
+[
+  {
+    "level": "info",
+    "where": "syslog_auth #1 regex_extract",
+    "message": "Cribl 'overwrite: false' cria arrays quando o campo já existe; o Fluent Bit sobrescreve o valor",
+    "snippet": ""
+  },
+  {
+    "level": "info",
+    "where": "syslog_auth #2 code",
+    "message": "Código JS traduzido para Lua automaticamente: revise o resultado",
+    "snippet": ""
+  },
+  {
+    "level": "info",
+    "where": "firewall #3 regex_extract",
+    "message": "Cribl 'overwrite: false' cria arrays quando o campo já existe; o Fluent Bit sobrescreve o valor",
+    "snippet": ""
+  },
+  {
+    "level": "info",
+    "where": "firewall #6 lookup",
+    "message": "lookup 'ports.csv' é lido em runtime de /fluent-bit/etc/cribl/lookups/ports.csv; copie o CSV para lá",
+    "snippet": ""
+  },
+  {
+    "level": "todo",
+    "where": "app_json #4 code",
+    "message": "função 'C.Mask.md5' não tem equivalente automático",
+    "snippet": "__e.user_hash = C.Mask.md5(__e.user);\n"
+  },
+  {
+    "level": "todo",
+    "where": "app_json #5 aggregation",
+    "message": "função 'aggregation' não tem tradução automática: agregações (use o processor 'sql' ou log_to_metrics do Fluent Bit)",
+    "snippet": "timeWindow: 10s\naggregations:\n- count()"
+  },
+  {
+    "level": "info",
+    "where": "input cribl_internal",
+    "message": "source interno do Cribl 'cribl' ignorado",
+    "snippet": ""
+  },
+  {
+    "level": "todo",
+    "where": "output splunk",
+    "message": "defina o token HEC (splunk_token) — use variável de ambiente ${SPLUNK_HEC_TOKEN}",
+    "snippet": ""
+  }
+]

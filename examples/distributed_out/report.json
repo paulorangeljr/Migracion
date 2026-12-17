@@ -1,0 +1,8 @@
+[
+  {
+    "level": "info",
+    "where": "pk_pipe #1 regex_extract",
+    "message": "Cribl 'overwrite: false' cria arrays quando o campo já existe; o Fluent Bit sobrescreve o valor",
+    "snippet": ""
+  }
+]

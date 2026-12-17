@@ -1,0 +1,39 @@
+id: default
+groups: {}
+routes:
+  - id: r_fw
+    name: firewall
+    final: true
+    disabled: false
+    pipeline: firewall
+    output: es
+    filter: "__inputId.startsWith('raw_udp:in_udp_fw')"
+  - id: r_auth
+    name: syslog_auth
+    final: true
+    pipeline: syslog_auth
+    output: splunk
+    filter: "__inputId.startsWith('syslog:') && appname == 'sshd'"
+  - id: r_syslog
+    name: syslog_rest
+    final: true
+    pipeline: syslog_common
+    output: default
+    filter: "__inputId.startsWith('syslog:')"
+  - id: r_app
+    name: app
+    final: true
+    pipeline: app_json
+    output: es
+    filter: "__inputId=='tcp:in_tcp_app'"
+  - id: r_disabled
+    name: legacy
+    disabled: true
+    pipeline: firewall
+    filter: "true"
+  - id: r_default
+    name: catch_all
+    final: true
+    pipeline: passthru
+    output: devnull
+    filter: "true"
