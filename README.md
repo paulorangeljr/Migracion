@@ -152,3 +152,9 @@ pytest
 
 Os testes que dependem de `luajit`, `node` ou `docker` são pulados automaticamente quando a ferramenta não
 está instalada.
+
+## Skill de LLM
+
+[`skill/cribl-to-fluentbit/SKILL.md`](skill/cribl-to-fluentbit/SKILL.md) descreve o mesmo processo de
+migração como instruções para outra ferramenta de IA, com o runtime Lua e um exemplo de entrada e saída em
+`references/`.

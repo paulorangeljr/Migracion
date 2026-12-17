@@ -1,0 +1,14 @@
+outputs:
+  default:
+    type: default
+    defaultId: splunk
+  splunk:
+    type: splunk_hec
+    url: https://splunk.example.com:8088/services/collector/event
+    token: abc
+  es:
+    type: elastic
+    url: https://es.example.com:9200
+    index: logs-fw
+  devnull:
+    type: devnull

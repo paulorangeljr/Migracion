@@ -1,0 +1,43 @@
+output: default
+functions:
+  - id: serde
+    filter: "true"
+    conf:
+      mode: extract
+      type: json
+      srcField: _raw
+  - id: flatten
+    filter: "true"
+    conf:
+      fields: [request]
+      delimiter: _
+      depth: 5
+  - id: eval
+    filter: "level == 'debug'"
+    conf:
+      add:
+        - name: _raw
+          value: "JSON.stringify({level: level, msg: msg})"
+  - id: code
+    filter: "true"
+    conf:
+      code: |
+        __e.user_hash = C.Mask.md5(__e.user);
+  - id: aggregation
+    filter: "true"
+    conf:
+      timeWindow: 10s
+      aggregations: ["count()"]
+  - id: eval
+    filter: "request_status >= 500"
+    final: true
+    conf:
+      add:
+        - name: error
+          value: "true"
+  - id: eval
+    filter: "true"
+    conf:
+      add:
+        - name: processed
+          value: "'yes'"

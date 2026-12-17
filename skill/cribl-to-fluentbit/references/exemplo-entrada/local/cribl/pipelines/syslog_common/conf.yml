@@ -1,0 +1,24 @@
+output: default
+functions:
+  - id: drop
+    filter: "severity >= 7"
+    description: drop debug
+  - id: regex_filter
+    filter: "appname == 'CRON'"
+    conf:
+      regexList:
+        - regex: /session (opened|closed)/
+  - id: sampling
+    filter: "true"
+    conf:
+      rules:
+        - filter: "appname == 'kernel' && /audit/.test(message)"
+          rate: 10
+  - id: eval
+    filter: "true"
+    conf:
+      add:
+        - name: sourcetype
+          value: "'syslog:' + (appname || 'unknown')"
+        - name: _time
+          value: "_time"

@@ -1,0 +1,35 @@
+output: default
+functions:
+  - id: regex_extract
+    filter: "message.includes('Failed password')"
+    conf:
+      source: message
+      regex: /Failed password for (invalid user )?(?<user>\S+) from (?<src_ip>[\d.]+) port (?<src_port>\d+)/
+  - id: code
+    filter: "true"
+    conf:
+      code: |
+        // classify auth events
+        let msg = __e['message'] || '';
+        if (msg.startsWith('Failed password')) {
+          __e.auth_result = 'failure';
+          __e.risk = __e.user === 'root' ? 10 : 5;
+        } else if (/Accepted (password|publickey)/.test(msg)) {
+          __e.auth_result = 'success';
+          __e.risk = 0;
+        } else {
+          __e.auth_result = 'other';
+        }
+        const tags = [];
+        for (const w of msg.split(' ')) {
+          if (w.length > 3 && w === w.toUpperCase()) tags.push(w);
+        }
+        if (tags.length) __e.tags = tags.join(',');
+        __e.host_lc = (__e.host || '').toLowerCase();
+        delete __e.procid;
+  - id: eval
+    filter: "auth_result == 'failure'"
+    conf:
+      add:
+        - name: alert
+          value: "risk >= 10 ? 'critical' : 'warning'"
